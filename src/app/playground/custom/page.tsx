@@ -1,11 +1,16 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { RiArrowLeftLine } from "@remixicon/react";
 import TaskCard from "@/modules/task/components/task-card.component";
 import TaskInput from "@/modules/task/components/task-input.component";
 import GoalCard from "@/modules/goal/components/goal-card.component";
+import GoalDetailPanel from "@/modules/goal/components/goal-detail-panel.component";
 import GoalInput from "@/modules/goal/components/goal-input.component";
+import TaskContentsInput from "@/modules/task/components/task-contents-input.component";
+import MicrophoneRecorder from "@/modules/task/components/microphone-recorder.component";
+import type { TaskContentDto } from "@/modules/task/generated/types";
 import { TaskStatus } from "@/modules/task/generated/enums";
 import { GoalState } from "@/modules/goal/generated/enums";
 
@@ -112,7 +117,7 @@ function Section({
 }) {
   return (
     <section className="space-y-4">
-      <h2 className="text-[11px] font-semibold tracking-[0.15em] text-white/30 uppercase">
+      <h2 className="text-[11px] font-semibold tracking-[0.15em] text-muted-foreground uppercase">
         {title}
       </h2>
       {children}
@@ -125,13 +130,18 @@ function Section({
 // ---------------------------------------------------------------------------
 
 export default function CustomPage() {
+  const [playgroundContents, setPlaygroundContents] = React.useState<
+    TaskContentDto[]
+  >([]);
+  const [recordingName, setRecordingName] = React.useState("");
+
   return (
-    <div className="min-h-screen bg-[#0a0a0a] px-6 py-10">
+    <div className="min-h-[calc(100svh-3rem)] bg-background px-6 py-10 text-foreground">
       <div className="mx-auto max-w-3xl space-y-16">
         {/* Back nav */}
         <Link
           href="/playground"
-          className="inline-flex items-center gap-1.5 text-[13px] text-white/40 transition-colors hover:text-white/70"
+          className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
         >
           <RiArrowLeftLine className="size-4" />
           Playground
@@ -140,12 +150,12 @@ export default function CustomPage() {
         {/* Header */}
         <header className="space-y-1">
           <h1
-            className="text-3xl font-bold text-white"
+            className="text-3xl font-bold text-foreground"
             style={{ letterSpacing: "-0.025em" }}
           >
             Custom
           </h1>
-          <p className="text-[14px] text-white/35">
+          <p className="text-[14px] text-muted-foreground">
             Feature components with domain logic. Uses mock data — no live API
             required.
           </p>
@@ -169,17 +179,63 @@ export default function CustomPage() {
           </div>
         </Section>
 
+        <Section title="GoalDetailPanel">
+          <div className="w-full max-w-xl overflow-hidden border border-border bg-card text-card-foreground">
+            <GoalDetailPanel
+              goal={MOCK_GOALS[0]}
+              tasks={[
+                {
+                  id: 101,
+                  name: "Review the release checklist",
+                  status: "open",
+                  timedness: "none",
+                },
+                {
+                  id: 102,
+                  name: "Publish the first production build",
+                  status: "completed",
+                  timedness: "none",
+                  completedAt: "2026-10-20T12:00:00.000Z",
+                },
+              ]}
+              onEdit={() => {}}
+              onDelete={() => {}}
+            />
+          </div>
+        </Section>
+
         {/* ── TaskInput ────────────────────────────────────── */}
         <Section title="TaskInput">
-          <div className="rounded-3xl bg-linear-to-br from-[#111] to-[#0d0d0d] p-4 sm:p-6">
+          <div className="rounded-3xl border border-border bg-card p-4 text-card-foreground shadow-md sm:p-6">
             <TaskInput />
+          </div>
+        </Section>
+
+        <Section title="Task contents input">
+          <div className="w-full max-w-2xl rounded-3xl border border-border bg-card p-4 text-card-foreground shadow-md sm:p-6">
+            <TaskContentsInput
+              contents={playgroundContents}
+              onChange={setPlaygroundContents}
+            />
+          </div>
+        </Section>
+
+        <Section title="Microphone recorder">
+          <div className="flex w-full max-w-2xl flex-wrap items-center gap-3 rounded-3xl border border-border bg-card p-4 text-card-foreground shadow-md sm:p-6">
+            <MicrophoneRecorder
+              onRecorded={(file) => setRecordingName(file.name)}
+            />
+            {recordingName ? (
+              <span className="min-w-0 truncate text-sm text-muted-foreground">
+                {recordingName}
+              </span>
+            ) : null}
           </div>
         </Section>
 
         {/* ── GoalInput ────────────────────────────────────── */}
         <Section title="GoalInput">
-          {/* Dark canvas so the glass form reads correctly */}
-          <div className="rounded-3xl bg-linear-to-br from-[#111] to-[#0d0d0d] p-8 flex justify-center">
+          <div className="flex justify-center rounded-3xl border border-border bg-card p-8 text-card-foreground shadow-md">
             <GoalInput />
           </div>
         </Section>

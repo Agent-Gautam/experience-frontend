@@ -11,10 +11,11 @@ import {
 import { cn } from "@/lib/utils";
 import { GoalResponse } from "../generated/types";
 import { GoalState } from "../generated/enums";
+import { useGoalDetails } from "./goal-details-provider.component";
 
 type GoalCardProps = {
   goal: GoalResponse;
-  onClick?: () => void;
+  selected?: boolean;
 };
 
 const STATE_CONFIG: Record<
@@ -22,19 +23,19 @@ const STATE_CONFIG: Record<
   { dot: string; label: string; pill: string }
 > = {
   [GoalState.active]: {
-    dot: "bg-emerald-400",
+    dot: "bg-status-success-foreground",
     label: "Active",
-    pill: "bg-emerald-500/15 text-emerald-300",
+    pill: "bg-status-success text-status-success-foreground",
   },
   [GoalState.paused]: {
-    dot: "bg-amber-400",
+    dot: "bg-status-warning-foreground",
     label: "Paused",
-    pill: "bg-amber-500/15 text-amber-300",
+    pill: "bg-status-warning text-status-warning-foreground",
   },
   [GoalState.planned]: {
-    dot: "bg-blue-400",
+    dot: "bg-status-info-foreground",
     label: "Planned",
-    pill: "bg-blue-500/15 text-blue-300",
+    pill: "bg-status-info text-status-info-foreground",
   },
 };
 
@@ -68,7 +69,7 @@ function PriorityDots({ level }: { level: number }) {
           aria-hidden="true"
           className={cn(
             "size-1.5 rounded-full",
-            index < clampedLevel ? "bg-white/70" : "bg-white/15",
+            index < clampedLevel ? "bg-primary" : "bg-muted-foreground/30",
           )}
         />
       ))}
@@ -84,14 +85,16 @@ function MetaChip({
   children: ReactNode;
 }) {
   return (
-    <span className="flex items-center gap-1 text-[12px] font-medium text-white/50">
+    <span className="flex items-center gap-1 text-[12px] font-medium text-muted-foreground">
       <Icon aria-hidden="true" className="size-3.5 shrink-0" />
       {children}
     </span>
   );
 }
 
-export default function GoalCard({ goal, onClick }: GoalCardProps) {
+export default function GoalCard({ goal, selected }: GoalCardProps) {
+  const goalDetails = useGoalDetails();
+  const isSelected = selected ?? goalDetails?.selectedGoalId === goal.id;
   const state = STATE_CONFIG[goal.state] ?? STATE_CONFIG[GoalState.planned];
   const endDate = goal.endDate ? formatEndDate(goal.endDate) : "";
   const hasMeta = Boolean(
@@ -102,9 +105,9 @@ export default function GoalCard({ goal, onClick }: GoalCardProps) {
   );
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (!onClick || (event.key !== "Enter" && event.key !== " ")) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
-    onClick();
+    goalDetails?.openGoal(goal.id);
   }
 
   return (
@@ -114,24 +117,18 @@ export default function GoalCard({ goal, onClick }: GoalCardProps) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -6, scale: 0.97 }}
       transition={{ type: "spring", bounce: 0, duration: 0.4 }}
-      whileTap={onClick ? { scale: 0.985 } : undefined}
-      onClick={onClick}
+      whileTap={{ scale: 0.985 }}
+      onClick={() => goalDetails?.openGoal(goal.id)}
       onKeyDown={handleKeyDown}
-      role={onClick ? "button" : undefined}
-      tabIndex={onClick ? 0 : undefined}
+      role="button"
+      tabIndex={0}
+      aria-pressed={isSelected}
       className={cn(
-        "relative w-full overflow-hidden rounded-2xl border border-white/9",
-        "bg-white/6 backdrop-blur-xl",
-        "shadow-[0_2px_16px_rgba(0,0,0,0.35),0_1px_0_rgba(255,255,255,0.06)_inset]",
-        onClick &&
-          "cursor-pointer focus-visible:outline-2 focus-visible:outline-white/60",
+        "relative w-full overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-md",
+        isSelected && "border-primary ring-2 ring-primary/20",
+        "cursor-pointer focus-visible:outline-2 focus-visible:outline-ring",
       )}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-white/20 to-transparent"
-      />
-
       <div className="space-y-3 px-4 py-3.5">
         <div className="flex min-w-0 items-center gap-2.5">
           {goal.icon && (
@@ -142,7 +139,7 @@ export default function GoalCard({ goal, onClick }: GoalCardProps) {
               {goal.icon}
             </span>
           )}
-          <h3 className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.015em] text-white/90">
+          <h3 className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.015em] text-card-foreground">
             {goal.name}
           </h3>
         </div>
