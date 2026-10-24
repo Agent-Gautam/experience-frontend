@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TaskWithGoalResponse } from "../generated/models";
 import {
   Card,
   CardAction,
@@ -10,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { TaskWithGoalResponse } from "../modules/task/generated/types";
 
 type TaskCardProps = {
   task: TaskWithGoalResponse;

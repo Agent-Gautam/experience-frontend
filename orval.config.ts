@@ -1,27 +1,40 @@
 import { defineConfig } from "orval";
 
-export default defineConfig({
-  api: {
-    input: `http://localhost:8000/api-spec-json`,
-    output: {
-      mode: "tags-operations",
-      target: "./src/generated",
-      schemas: {
-        path: "./src/generated/models",
-        splitByTags: true,
-        mode: "split",
-      },
-      schemaFileExtension: ".type.ts",
-      client: "react-query",
-      httpClient: "axios",
-      formatter: "prettier",
-      clean: true,
-      override: {
-        mutator: {
-          path: "./src/lib/axios.ts",
-          name: "customInstance",
+const openApiSpecFilePath = "http://localhost:8000/api-spec-json";
+
+// new module = add one string here, nothing else.
+const modules = ["Task", "Goal"] as const;
+
+const sharedOutput = {
+  client: "react-query" as const,
+  httpClient: "axios" as const,
+  formatter: "prettier" as const,
+  clean: true, // wipes stale files each run — no leftovers when a route is renamed/moved
+  override: {
+    mutator: { path: "./src/lib/axios.ts", name: "customInstance" },
+  },
+  schemaFileExtension: ".type.ts",
+};
+
+export default defineConfig(
+  Object.fromEntries(
+    modules.map((mod) => [
+      mod,
+      {
+        input: {
+          target: openApiSpecFilePath,
+          filters: { tags: [mod] },
+        },
+        output: {
+          ...sharedOutput,
+          mode: "tags-operations",
+          target: `./src/modules/${mod}/generated`,
+          schemas: {
+            path: `./src/modules/${mod}/generated`,
+            routes: { default: "types", enum: "enums" },
+          },
         },
       },
-    },
-  },
-});
+    ]),
+  ),
+);
