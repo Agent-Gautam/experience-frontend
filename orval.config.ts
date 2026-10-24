@@ -3,7 +3,7 @@ import { defineConfig } from "orval";
 const openApiSpecFilePath = "http://localhost:8000/api-spec-json";
 
 // new module = add one string here, nothing else.
-const modules = ["Task", "Goal"] as const;
+const modules = ["Task", "Goal", "Storage"] as const;
 
 const sharedOutput = {
   client: "react-query" as const,
@@ -28,9 +28,9 @@ export default defineConfig(
         output: {
           ...sharedOutput,
           mode: "tags-operations",
-          target: `./src/modules/${mod}/generated`,
+          target: `./src/modules/${mod.toLowerCase()}/generated`,
           schemas: {
-            path: `./src/modules/${mod}/generated`,
+            path: `./src/modules/${mod.toLowerCase()}/generated`,
             routes: { default: "types", enum: "enums" },
           },
         },

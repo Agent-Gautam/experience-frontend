@@ -7,8 +7,11 @@
  */
 import type { TaskStatus } from "../enums/taskStatus";
 import type { TaskTimedness } from "../enums/taskTimedness";
+import type { TaskContentDto } from "./taskContentDto";
 
 export interface TaskResponse {
+  /** @nullable */
+  contents?: TaskContentDto[] | null;
   status?: TaskStatus;
   timedness?: TaskTimedness;
   id: number;

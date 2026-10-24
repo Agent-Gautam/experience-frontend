@@ -7,5 +7,6 @@
  */
 
 export * from "./goalState";
+export * from "./taskContentType";
 export * from "./taskStatus";
 export * from "./taskTimedness";

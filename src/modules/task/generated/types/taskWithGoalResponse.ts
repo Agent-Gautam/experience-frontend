@@ -7,8 +7,11 @@
  */
 import type { TaskStatus } from "../enums/taskStatus";
 import type { GoalForTaskDto } from "./goalForTaskDto";
+import type { TaskContentDto } from "./taskContentDto";
 
 export interface TaskWithGoalResponse {
+  /** @nullable */
+  contents?: TaskContentDto[] | null;
   status?: TaskStatus;
   id: number;
   name: string;

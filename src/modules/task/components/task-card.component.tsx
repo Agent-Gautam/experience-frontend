@@ -5,6 +5,7 @@ import { RiCheckLine, RiTimeLine } from "@remixicon/react";
 import { cn } from "@/lib/utils";
 import { TaskWithGoalResponse } from "../generated/types";
 import { TaskStatus } from "../generated/enums";
+import { useGoalDetails } from "@/modules/goal/components/goal-details-provider.component";
 
 type TaskCardProps = {
   task: TaskWithGoalResponse;
@@ -17,29 +18,29 @@ const STATUS_CONFIG: Record<
   { dot: string; label: string; pill: string }
 > = {
   [TaskStatus.completed]: {
-    dot: "bg-emerald-400",
+    dot: "bg-status-success-foreground",
     label: "Completed",
-    pill: "bg-emerald-500/15 text-emerald-300",
+    pill: "bg-status-success text-status-success-foreground",
   },
   [TaskStatus.missed]: {
-    dot: "bg-red-400",
+    dot: "bg-status-danger-foreground",
     label: "Missed",
-    pill: "bg-red-500/15 text-red-300",
+    pill: "bg-status-danger text-status-danger-foreground",
   },
   [TaskStatus.pending]: {
-    dot: "bg-amber-400",
+    dot: "bg-status-warning-foreground",
     label: "Pending",
-    pill: "bg-amber-500/15 text-amber-300",
+    pill: "bg-status-warning text-status-warning-foreground",
   },
   [TaskStatus.scheduled]: {
-    dot: "bg-blue-400",
+    dot: "bg-status-info-foreground",
     label: "Scheduled",
-    pill: "bg-blue-500/15 text-blue-300",
+    pill: "bg-status-info text-status-info-foreground",
   },
   [TaskStatus.open]: {
-    dot: "bg-white/25",
+    dot: "bg-status-neutral-foreground",
     label: "Open",
-    pill: "bg-white/8 text-white/40",
+    pill: "bg-status-neutral text-status-neutral-foreground",
   },
 };
 
@@ -53,6 +54,7 @@ function formatDuration(minutes: number): string {
 }
 
 export default function TaskCard({ task, onComplete }: TaskCardProps) {
+  const goalDetails = useGoalDetails();
   const isCompleted = task.status === TaskStatus.completed;
   const cfg =
     STATUS_CONFIG[task.status ?? TaskStatus.open] ??
@@ -67,18 +69,11 @@ export default function TaskCard({ task, onComplete }: TaskCardProps) {
       transition={{ type: "spring", bounce: 0, duration: 0.4 }}
       whileTap={{ scale: 0.985, transition: { duration: 0.1 } }}
       className={cn(
-        // Glass card — translucent material with backdrop blur
         "relative w-full overflow-hidden rounded-2xl",
-        "bg-white/6 backdrop-blur-xl",
-        "border border-white/9",
-        // Soft shadow for depth
-        "shadow-[0_2px_16px_rgba(0,0,0,0.35),0_1px_0_rgba(255,255,255,0.06)_inset]",
+        "bg-card text-card-foreground border border-border shadow-md",
         "cursor-default select-none",
       )}
     >
-      {/* Subtle top-edge specular highlight — conveys material depth */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-white/20 to-transparent" />
-
       <div className="px-4 py-3.5 space-y-3">
         {/* Header row */}
         <div className="flex items-start justify-between gap-3">
@@ -86,7 +81,9 @@ export default function TaskCard({ task, onComplete }: TaskCardProps) {
           <p
             className={cn(
               "flex-1 text-[14px] font-medium leading-snug tracking-[-0.01em]",
-              isCompleted ? "line-through text-white/30" : "text-white/90",
+              isCompleted
+                ? "line-through text-muted-foreground"
+                : "text-foreground",
             )}
           >
             {task.name}
@@ -111,18 +108,23 @@ export default function TaskCard({ task, onComplete }: TaskCardProps) {
         {(!!task.duration || task.goal) && (
           <div className="flex items-center gap-3">
             {task.duration != null && task.duration > 0 && (
-              <span className="flex items-center gap-1 text-[12px] text-white/35 font-medium">
+              <span className="flex items-center gap-1 text-[12px] text-muted-foreground font-medium">
                 <RiTimeLine className="size-3.5 shrink-0" />
                 {formatDuration(task.duration)}
               </span>
             )}
             {task.goal && (
-              <span className="flex items-center gap-1.5 text-[12px] text-white/35 font-medium min-w-0">
+              <button
+                type="button"
+                onClick={() => goalDetails?.openGoal(task.goal!.id)}
+                aria-label={`Open ${task.goal.name} goal details`}
+                className="flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
+              >
                 <span className="text-[13px] leading-none">
                   {task.goal.icon}
                 </span>
                 <span className="truncate">{task.goal.name}</span>
-              </span>
+              </button>
             )}
           </div>
         )}
@@ -144,12 +146,11 @@ export default function TaskCard({ task, onComplete }: TaskCardProps) {
                 className={cn(
                   "mt-0.5 w-full flex items-center justify-center gap-1.5",
                   "rounded-xl py-2 text-[13px] font-medium tracking-[-0.005em]",
-                  // Translucent secondary surface — lighter than card
-                  "bg-white/7 text-white/60",
-                  "border border-white/8",
+                  "bg-secondary text-secondary-foreground",
+                  "border border-border",
                   "transition-colors duration-150",
-                  "hover:bg-white/11 hover:text-white/80",
-                  "active:bg-white/5",
+                  "hover:bg-accent hover:text-accent-foreground",
+                  "active:bg-muted",
                   "@media (prefers-reduced-motion: reduce) { transition: opacity 150ms ease }",
                 )}
               >

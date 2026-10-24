@@ -6,5 +6,6 @@
  * OpenAPI spec version: 1.0
  */
 
+export * from "./taskContentType";
 export * from "./taskStatus";
 export * from "./taskTimedness";

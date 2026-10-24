@@ -17,5 +17,6 @@ export * from "./goalControllerFindTasks200";
 export * from "./goalControllerRemove200";
 export * from "./goalControllerUpdate200";
 export * from "./goalResponse";
+export * from "./taskContentDto";
 export * from "./taskResponse";
 export * from "./updateGoalDto";

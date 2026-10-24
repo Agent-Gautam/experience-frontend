@@ -25,6 +25,8 @@ import {
 } from "@remixicon/react";
 import { cn } from "@/lib/utils";
 import { useGoalControllerFindAll } from "../../goal/generated";
+import type { TaskContentDto } from "../generated/types";
+import TaskContentsInput from "./task-contents-input.component";
 import {
   getTaskControllerFindAllQueryKey,
   useTaskControllerCreate,
@@ -47,6 +49,8 @@ export default function TaskInput({ onSuccess, className }: TaskInputProps) {
     hours: 0,
     minutes: 0,
   });
+  const [contents, setContents] = React.useState<TaskContentDto[]>([]);
+  const [isContentBusy, setIsContentBusy] = React.useState(false);
 
   const queryClient = useQueryClient();
 
@@ -74,6 +78,7 @@ export default function TaskInput({ onSuccess, className }: TaskInputProps) {
         setTimedness(TaskTimedness.none);
         setTimednessTime("");
         setDuration({ hours: 0, minutes: 0 });
+        setContents([]);
 
         // Invalidate task queries to refresh list
         queryClient.invalidateQueries({
@@ -87,7 +92,7 @@ export default function TaskInput({ onSuccess, className }: TaskInputProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || createTaskMutation.isPending) return;
+    if (!name.trim() || createTaskMutation.isPending || isContentBusy) return;
 
     const totalMinutes = duration.hours * 60 + duration.minutes;
 
@@ -109,6 +114,7 @@ export default function TaskInput({ onSuccess, className }: TaskInputProps) {
         timednessValue:
           timedness !== TaskTimedness.none ? timednessValue : undefined,
         duration: totalMinutes > 0 ? totalMinutes : undefined,
+        contents: contents.filter((item) => item.content.trim().length > 0),
       },
     });
   };
@@ -118,8 +124,7 @@ export default function TaskInput({ onSuccess, className }: TaskInputProps) {
       onSubmit={handleSubmit}
       className={cn(
         "relative w-full max-w-xl overflow-hidden rounded-3xl",
-        "border border-white/10 bg-white/5 backdrop-blur-2xl",
-        "shadow-[0_24px_64px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.1)]",
+        "border border-border bg-card text-card-foreground shadow-lg",
         className,
       )}
     >
@@ -138,7 +143,14 @@ export default function TaskInput({ onSuccess, className }: TaskInputProps) {
           disabled={createTaskMutation.isPending}
           aria-label="Task name"
           autoComplete="off"
-          className="h-auto w-full rounded-xl border border-transparent bg-transparent px-3 py-2.5 text-base font-medium text-white/90 shadow-none transition-colors placeholder:text-white/35 hover:border-white/10 focus-visible:border-white/20 focus-visible:bg-white/5 focus-visible:ring-2 focus-visible:ring-white/10"
+          className="h-auto w-full rounded-xl border border-transparent bg-transparent px-3 py-2.5 text-base font-medium text-foreground shadow-none transition-colors placeholder:text-muted-foreground hover:border-border focus-visible:border-ring focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/30"
+        />
+
+        <TaskContentsInput
+          contents={contents}
+          onChange={setContents}
+          onBusyChange={setIsContentBusy}
+          disabled={createTaskMutation.isPending}
         />
 
         <div className="flex flex-wrap items-center gap-2">
@@ -150,9 +162,9 @@ export default function TaskInput({ onSuccess, className }: TaskInputProps) {
             <SelectTrigger
               size="sm"
               aria-label="Goal"
-              className="h-9 max-w-full rounded-xl border border-white/10 bg-white/5 text-[12px] text-white/70 hover:bg-white/10 focus-visible:border-white/25 focus-visible:ring-white/10 [&_svg]:text-white/45"
+              className="h-9 max-w-full rounded-xl border border-border bg-input/50 text-[12px] text-foreground hover:bg-muted focus-visible:border-ring focus-visible:ring-ring/30 [&_svg]:text-muted-foreground"
             >
-              <RiFlagLine className="size-3.5 text-white/45" />
+              <RiFlagLine className="size-3.5 text-muted-foreground" />
               <SelectValue placeholder="Choose a goal" />
             </SelectTrigger>
             <SelectContent className="min-w-56 rounded-2xl">
@@ -211,9 +223,9 @@ export default function TaskInput({ onSuccess, className }: TaskInputProps) {
             <SelectTrigger
               size="sm"
               aria-label="Task timing"
-              className="h-9 rounded-xl border border-white/10 bg-white/5 text-[12px] text-white/70 hover:bg-white/10 focus-visible:border-white/25 focus-visible:ring-white/10 [&_svg]:text-white/45"
+              className="h-9 rounded-xl border border-border bg-input/50 text-[12px] text-foreground hover:bg-muted focus-visible:border-ring focus-visible:ring-ring/30 [&_svg]:text-muted-foreground"
             >
-              <RiTimeLine className="size-3.5 text-white/45" />
+              <RiTimeLine className="size-3.5 text-muted-foreground" />
               <SelectValue placeholder="No timing" />
             </SelectTrigger>
             <SelectContent className="min-w-36 rounded-2xl">
@@ -233,8 +245,12 @@ export default function TaskInput({ onSuccess, className }: TaskInputProps) {
               value={timednessTime}
               onChange={(e) => setTimednessTime(e.target.value)}
               disabled={createTaskMutation.isPending}
-              aria-label={timedness === TaskTimedness.deadline ? "Deadline time" : "Scheduled time"}
-              className="h-9 w-fit rounded-xl border border-white/10 bg-white/5 px-3 text-xs text-white/75 scheme-dark focus-visible:border-white/25 focus-visible:ring-white/10"
+              aria-label={
+                timedness === TaskTimedness.deadline
+                  ? "Deadline time"
+                  : "Scheduled time"
+              }
+              className="h-9 w-fit rounded-xl border border-border bg-input/50 px-3 text-xs text-foreground focus-visible:border-ring focus-visible:ring-ring/30"
             />
           )}
 
@@ -242,23 +258,30 @@ export default function TaskInput({ onSuccess, className }: TaskInputProps) {
             duration={duration}
             setDuration={setDuration}
             disabled={createTaskMutation.isPending}
-            className="h-9 rounded-xl border-white/10 bg-white/5 text-white/70 hover:bg-white/10 focus-within:border-white/25 focus-within:ring-white/10 [&_input]:text-white/80 [&_span]:text-white/40"
+            className="h-9 rounded-xl border-border bg-input/50 text-foreground hover:bg-muted focus-within:border-ring focus-within:ring-ring/30 [&_input]:text-foreground [&_span]:text-muted-foreground"
           />
         </div>
 
-        <div className="flex items-center justify-end gap-3 border-t border-white/8 pt-3">
+        <div className="flex items-center justify-end gap-3 border-t border-border pt-3">
           {createTaskMutation.isError ? (
-            <p className="mr-auto min-w-0 text-xs text-red-300" role="alert">
+            <p
+              className="mr-auto min-w-0 text-xs text-destructive"
+              role="alert"
+            >
               Could not add task. Try again.
             </p>
           ) : null}
           <Button
             type="submit"
-            disabled={!name.trim() || createTaskMutation.isPending}
-            className="h-9 shrink-0 gap-1.5 rounded-xl bg-amber-400 px-3 text-xs font-semibold text-amber-950 shadow-[0_2px_16px_rgba(251,191,36,0.2)] transition-colors hover:bg-amber-300 active:scale-[0.97] disabled:shadow-none motion-reduce:transition-none motion-reduce:active:transform-none"
+            disabled={
+              !name.trim() || createTaskMutation.isPending || isContentBusy
+            }
+            className="h-9 shrink-0 gap-1.5 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/85 active:scale-[0.97] disabled:shadow-none motion-reduce:transition-none motion-reduce:active:transform-none"
           >
             <RiAddLine className="size-4" />
-            <span>{createTaskMutation.isPending ? "Adding..." : "Add task"}</span>
+            <span>
+              {createTaskMutation.isPending ? "Adding..." : "Add task"}
+            </span>
           </Button>
         </div>
       </div>

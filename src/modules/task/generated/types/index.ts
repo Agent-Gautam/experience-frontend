@@ -11,6 +11,7 @@ export * from "./apiResponseDtoData";
 export * from "./apiResponseDtoMeta";
 export * from "./createTaskDto";
 export * from "./goalForTaskDto";
+export * from "./taskContentDto";
 export * from "./taskControllerCreate200";
 export * from "./taskControllerFindAll200";
 export * from "./taskControllerFindAllParams";
