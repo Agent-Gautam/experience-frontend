@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import DurationPicker from "@/components/duration-picker.component";
+import ThemeToggle from "@/components/ui/theme-toggle";
 import { Duration } from "@/lib/shared-types";
 
 // ---------------------------------------------------------------------------
@@ -40,7 +41,7 @@ function Section({
 }) {
   return (
     <section className="space-y-4">
-      <h2 className="text-[11px] font-semibold tracking-[0.15em] text-white/30 uppercase">
+      <h2 className="text-[11px] font-semibold tracking-[0.15em] text-muted-foreground uppercase">
         {title}
       </h2>
       <div className="flex flex-wrap gap-3 items-start">{children}</div>
@@ -59,12 +60,12 @@ export default function PrimitivesPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] px-6 py-10">
+    <div className="min-h-[calc(100svh-3rem)] bg-background px-6 py-10 text-foreground">
       <div className="mx-auto max-w-3xl space-y-12">
         {/* Back nav */}
         <Link
           href="/playground"
-          className="inline-flex items-center gap-1.5 text-[13px] text-white/40 transition-colors hover:text-white/70"
+          className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
         >
           <RiArrowLeftLine className="size-4" />
           Playground
@@ -73,15 +74,22 @@ export default function PrimitivesPage() {
         {/* Header */}
         <header className="space-y-1">
           <h1
-            className="text-3xl font-bold text-white"
+            className="text-3xl font-bold text-foreground"
             style={{ letterSpacing: "-0.025em" }}
           >
             Primitives
           </h1>
-          <p className="text-[14px] text-white/35">
+          <p className="text-[14px] text-muted-foreground">
             Core UI building blocks. No live API data required.
           </p>
         </header>
+
+        <Section title="Theme">
+          <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-3">
+            <ThemeToggle />
+            <span className="text-sm text-muted-foreground">Switch the shared app theme</span>
+          </div>
+        </Section>
 
         {/* ── Button ─────────────────────────────── */}
         <Section title="Button — variants">

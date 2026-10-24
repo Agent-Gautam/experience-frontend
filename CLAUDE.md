@@ -10,11 +10,11 @@ This is a Next.js frontend application using React, TanStack Query, and a genera
 
 The playground is split into three routes:
 
-| Route | File | Purpose |
-|---|---|---|
-| `/playground` | `src/app/playground/page.tsx` | Hub — links to primitives and custom sections |
+| Route                    | File                                     | Purpose                                                                        |
+| ------------------------ | ---------------------------------------- | ------------------------------------------------------------------------------ |
+| `/playground`            | `src/app/playground/page.tsx`            | Hub — links to primitives and custom sections                                  |
 | `/playground/primitives` | `src/app/playground/primitives/page.tsx` | All base UI components (Button, Card, Input, Select, Label, DurationPicker, …) |
-| `/playground/custom` | `src/app/playground/custom/page.tsx` | All feature/domain components (TaskCard, GoalInput, …) |
+| `/playground/custom`     | `src/app/playground/custom/page.tsx`     | All feature/domain components (TaskCard, GoalInput, …)                         |
 
 ### Rules
 
@@ -35,6 +35,16 @@ The playground is split into three routes:
 ### Design note for custom components
 
 Custom feature components should follow Apple-style design principles (fluid motion, translucent materials, spring physics, tight negative letter-spacing on headings). Reference `.agents/skills/apple-design/SKILL.md` for details.
+
+## Theming
+
+- Use the shared semantic Tailwind color utilities for all ordinary UI colors: `bg-background`, `text-foreground`, `bg-card`, `text-card-foreground`, `bg-primary`, `text-primary-foreground`, `bg-secondary`, `bg-muted`, `text-muted-foreground`, `border-border`, `bg-input`, `bg-popover`, `text-destructive`, and `ring-ring`.
+- These utility names resolve to the active theme. Do not add `dark:` color overrides or hard-code white/black/gray surface and text colors to make a component adapt to light and dark modes.
+- Define or adjust semantic color values only in `src/app/globals.css`, with both light and dark values under the same CSS variable names. Add a shared semantic token when a repeated UI meaning needs a color; keep status colors distinct and readable in both themes.
+- Use the shared `ThemeToggle` and `next-themes` provider for theme selection. The initial mode follows system preference; explicit user choices persist.
+- Test new and modified UI in both light and dark modes on the appropriate playground route. Include global/page canvases and nested preview surfaces in the check, not just the component itself.
+- Follow `.agents/skills/apple-design/SKILL.md`: preserve contrast, immediate control feedback, restrained theme transitions, and reduced-motion/transparency preferences. Avoid stacking translucent materials when semantic opaque surfaces are clearer.
+- Do not manually edit generated API files to add theme styling.
 
 ## Code Conventions
 

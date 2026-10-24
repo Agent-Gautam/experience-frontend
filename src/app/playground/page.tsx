@@ -26,18 +26,18 @@ const SECTIONS = [
 
 export default function PlaygroundIndexPage() {
   return (
-    <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center px-6 py-16">
+    <div className="flex min-h-[calc(100svh-3rem)] flex-col items-center justify-center bg-background px-6 py-16 text-foreground">
       <div className="text-center mb-14 space-y-3">
-        <p className="text-xs font-semibold tracking-[0.2em] text-white/30 uppercase">
+        <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
           Development only
         </p>
         <h1
-          className="text-5xl font-bold text-white"
+          className="text-5xl font-bold text-foreground"
           style={{ letterSpacing: "-0.03em", lineHeight: 1.05 }}
         >
           Playground
         </h1>
-        <p className="text-[15px] text-white/40 max-w-sm mx-auto leading-relaxed">
+        <p className="mx-auto max-w-sm text-[15px] leading-relaxed text-muted-foreground">
           Inspect every component in isolation before wiring it to real data.
         </p>
       </div>
@@ -49,10 +49,9 @@ export default function PlaygroundIndexPage() {
             href={href}
             className={[
               "group relative flex flex-col gap-4 rounded-3xl p-6",
-              "border bg-linear-to-br",
-              "bg-white/3 backdrop-blur-sm",
+              "border bg-card text-card-foreground",
               "transition-all duration-200",
-              "hover:bg-white/6 hover:scale-[1.02] hover:shadow-[0_20px_60px_rgba(0,0,0,0.5)]",
+              "hover:bg-muted hover:scale-[1.02] hover:shadow-lg",
               "active:scale-[0.99]",
               accent,
               border,
@@ -61,7 +60,7 @@ export default function PlaygroundIndexPage() {
             <div
               className={[
                 "w-10 h-10 rounded-2xl flex items-center justify-center",
-                "bg-white/5 border border-white/10",
+                "bg-secondary border border-border",
                 iconColor,
               ].join(" ")}
             >
@@ -70,26 +69,26 @@ export default function PlaygroundIndexPage() {
 
             <div className="space-y-1.5">
               <h2
-                className="text-base font-semibold text-white"
+                className="text-base font-semibold text-foreground"
                 style={{ letterSpacing: "-0.02em" }}
               >
                 {title}
               </h2>
-              <p className="text-[13px] text-white/45 leading-relaxed">{description}</p>
+              <p className="text-[13px] leading-relaxed text-muted-foreground">{description}</p>
             </div>
 
             <RiArrowRightLine
               className={[
                 "size-4 self-end mt-auto",
-                "text-white/25 transition-all duration-200",
-                "group-hover:text-white/60 group-hover:translate-x-0.5",
+                "text-muted-foreground transition-all duration-200",
+                "group-hover:text-foreground group-hover:translate-x-0.5",
               ].join(" ")}
             />
           </Link>
         ))}
       </div>
 
-      <p className="mt-12 text-[11px] text-white/20 tracking-wide">
+      <p className="mt-12 text-[11px] tracking-wide text-muted-foreground">
         /playground · /playground/primitives · /playground/custom
       </p>
     </div>
