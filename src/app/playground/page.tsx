@@ -26,7 +26,7 @@ const SECTIONS = [
 
 export default function PlaygroundIndexPage() {
   return (
-    <div className="flex min-h-[calc(100svh-3rem)] flex-col items-center justify-center bg-background px-6 py-16 text-foreground">
+    <div className="flex w-full flex-1 flex-col items-center justify-center py-8 text-foreground">
       <div className="text-center mb-14 space-y-3">
         <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
           Development only

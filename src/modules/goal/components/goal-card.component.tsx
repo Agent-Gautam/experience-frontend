@@ -4,6 +4,7 @@ import type { ComponentType, KeyboardEvent, ReactNode } from "react";
 import { motion } from "framer-motion";
 import {
   RiCalendarLine,
+  RiExpandUpDownLine,
   RiPulseLine,
   RiRepeatLine,
   RiTimeLine,
@@ -52,29 +53,6 @@ function formatEndDate(value: string): string {
   if (Number.isNaN(date.getTime())) return "";
 
   return `ends ${date.getDate()} ${date.toLocaleString("en-US", { month: "short" })}`;
-}
-
-function PriorityDots({ level }: { level: number }) {
-  const clampedLevel = Math.max(0, Math.min(5, Math.floor(level)));
-
-  return (
-    <span
-      role="img"
-      aria-label={`Priority ${clampedLevel} of 5`}
-      className="inline-flex shrink-0 items-center gap-0.5"
-    >
-      {Array.from({ length: 5 }, (_, index) => (
-        <span
-          key={index}
-          aria-hidden="true"
-          className={cn(
-            "size-1.5 rounded-full",
-            index < clampedLevel ? "bg-primary" : "bg-muted-foreground/30",
-          )}
-        />
-      ))}
-    </span>
-  );
 }
 
 function MetaChip({
@@ -158,7 +136,13 @@ export default function GoalCard({ goal, selected }: GoalCardProps) {
             />
             {state.label}
           </span>
-          <PriorityDots level={goal.priority} />
+          <span
+            aria-label={`Priority ${goal.priority}`}
+            className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-muted-foreground"
+          >
+            <RiExpandUpDownLine aria-hidden="true" className="size-3.5" />
+            {goal.priority}
+          </span>
         </div>
 
         {hasMeta && (

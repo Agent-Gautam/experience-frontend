@@ -60,7 +60,7 @@ export default function PrimitivesPage() {
   });
 
   return (
-    <div className="min-h-[calc(100svh-3rem)] bg-background px-6 py-10 text-foreground">
+    <div className="w-full">
       <div className="mx-auto max-w-3xl space-y-12">
         {/* Back nav */}
         <Link

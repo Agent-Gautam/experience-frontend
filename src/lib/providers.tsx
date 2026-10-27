@@ -3,7 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { useState } from "react";
-import ThemeToggle from "@/components/ui/theme-toggle";
+import Navbar from "@/components/navbar";
 import GoalDetailsProvider from "@/modules/goal/components/goal-details-provider.component";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
@@ -13,11 +13,11 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
         <GoalDetailsProvider>
-          <div className="flex min-h-0 flex-1 flex-col">
-            <div className="flex shrink-0 justify-end px-4 pt-3">
-              <ThemeToggle />
-            </div>
-            {children}
+          <div className="flex min-h-svh flex-col">
+            <Navbar />
+            <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pb-8 pt-24 sm:px-6 sm:pb-12">
+              {children}
+            </main>
           </div>
         </GoalDetailsProvider>
       </ThemeProvider>

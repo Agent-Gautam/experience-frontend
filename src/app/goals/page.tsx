@@ -92,9 +92,8 @@ export default function GoalsPage() {
   }, [filter, goals, search]);
 
   return (
-    <main className="min-h-[calc(100svh-3rem)] bg-background px-4 py-6 text-foreground sm:px-6 sm:py-8">
-      <div className="mx-auto max-w-7xl">
-        <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+    <div className="w-full">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
           <div>
             <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">
               Your work
@@ -215,7 +214,6 @@ export default function GoalsPage() {
             </ul>
           </div>
         )}
-      </div>
 
       <Dialog.Root open={isCreating} onOpenChange={setIsCreating}>
         <Dialog.Portal>
@@ -229,6 +227,6 @@ export default function GoalsPage() {
           </Dialog.Popup>
         </Dialog.Portal>
       </Dialog.Root>
-    </main>
+    </div>
   );
 }

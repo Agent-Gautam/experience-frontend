@@ -12,7 +12,7 @@ export default function Home() {
   const tasks = response?.data;
 
   return (
-    <div className="container mx-auto min-h-[calc(100svh-3rem)] bg-background p-4 text-foreground">
+    <div className="w-full">
       <TaskInput />
       <div className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Tasks</h1>

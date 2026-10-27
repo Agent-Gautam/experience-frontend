@@ -102,6 +102,10 @@
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
   --sidebar-border: oklch(0.92 0.004 286.32);
   --sidebar-ring: oklch(0.705 0.015 286.067);
+  --navbar-bg: oklch(1 0 0 / 60%);
+  --navbar-border: oklch(1 0 0 / 40%);
+  --navbar-shadow: 0 8px 32px oklch(0 0 0 / 0.08), 0 1px 0 oklch(1 0 0 / 0.8) inset;
+  --navbar-pill: oklch(0.141 0.005 285.823 / 8%);
 }
 
 .dark {
@@ -147,6 +151,10 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.552 0.016 285.938);
+  --navbar-bg: oklch(0.18 0.006 285.885 / 65%);
+  --navbar-border: oklch(1 0 0 / 12%);
+  --navbar-shadow: 0 8px 32px oklch(0 0 0 / 0.35), 0 1px 0 oklch(1 0 0 / 0.12) inset;
+  --navbar-pill: oklch(1 0 0 / 12%);
 }
 
 @layer base {
@@ -161,5 +169,28 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@layer utilities {
+  .navbar-glass {
+    background: var(--navbar-bg);
+    border: 1px solid var(--navbar-border);
+    box-shadow: var(--navbar-shadow);
+    backdrop-filter: blur(24px) saturate(180%) brightness(1.04);
+    -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(1.04);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .navbar-glass {
+      background: oklch(0.98 0 0);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .dark .navbar-glass {
+      background: oklch(0.18 0.006 285);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
   }
 }
