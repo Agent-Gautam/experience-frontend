@@ -5,7 +5,7 @@ import { useTaskControllerFindAll } from "@/modules/task/generated";
 
 export default function TasksPage() {
   const { data: response, isLoading } = useTaskControllerFindAll({
-    include: "goal",
+    goal: true,
   });
   const tasks = response?.data;
 

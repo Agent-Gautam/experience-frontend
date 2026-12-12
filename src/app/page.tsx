@@ -7,7 +7,7 @@ import Link from "next/link";
 
 export default function Home() {
   const { data: response, isLoading } = useTaskControllerFindAll({
-    include: "goal",
+    goal: true,
   });
   const tasks = response?.data;
 
